@@ -46,6 +46,23 @@
         }
       );
 
+      checks = forAll (
+        _: pkgs: {
+          spool-watchdog-tests =
+            pkgs.runCommand "cmlq-test-spool-watchdog" { nativeBuildInputs = [ pkgs.python3 ]; }
+              ''
+                cp -r ${src}/. ./work
+                chmod -R u+w ./work
+                cd ./work
+                export HOME=$PWD
+                set -o pipefail
+                python3 -m unittest discover -p 'test_*.py' -v 2>&1 | tee ./log
+                echo "--- spool-watchdog suite passed ---" >> ./log
+                cp ./log $out
+              '';
+        }
+      );
+
       formatter = forAll (_: pkgs: pkgs.nixfmt-rfc-style);
     };
 }
