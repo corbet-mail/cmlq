@@ -1,5 +1,9 @@
 # cmlq
 
+<!-- ccid:security:begin (rendered by ccid render; do not edit by hand) -->
+**Security and dependencies:** watched by Renovate (with OSV vulnerability alerts); an update is merged only when its tests pass. See the [security policy](SECURITY.md).
+<!-- ccid:security:end -->
+
 The mail queue family. Today it holds one program, the spool watchdog: the second line for the inbound spooler.
 
 The inbound path puts every message into an R2 spool bucket before delivery (a Cloudflare Worker, with a cron that retries and cleans). The Worker alarms itself, but a dead Worker, cron or R2 binding cannot report its own death. The watchdog reads the bucket from outside, with a bucket-scoped read-only S3 credential, and alarms through ntfy when
