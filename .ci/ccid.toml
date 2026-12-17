@@ -14,9 +14,15 @@ mode = "native"
 kind = "nix"
 mode = "eval"
 
+# The Rust port of the watchdog: formatting, Clippy with warnings denied and the unit tests. The equivalence harness
+# against the Python program (`equivalence/run.py`) needs python3, openssl and gcc and is run by hand until the swap.
+[checks.rust]
+kind = "cargo"
+actions = ["fmt", "clippy", "test"]
+
 [jobs.verify]
 scheduler = "forgejo"
 runs_on = "linux"
-checks = ["native", "eval"]
+checks = ["native", "eval", "rust"]
 workflow = "ci"
 command = ["ccid:run-declared-checks"]
