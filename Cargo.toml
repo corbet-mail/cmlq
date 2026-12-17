@@ -1,0 +1,23 @@
+[package]
+name = "cmlq"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Mail queue family: the spool watchdog, the second line for the inbound spooler (alarms through ntfy when the spool stalls)"
+license = "LGPL-3.0-or-later"
+repository = "https://forge.corbet.ch/corbet-mail/cmlq"
+readme = "README.md"
+
+[[bin]]
+name = "cmlq-spool-watchdog"
+path = "src/main.rs"
+
+[dependencies]
+hmac = "0.12"
+sha2 = "0.10"
+roxmltree = "0.20"
+ureq = { version = "3", default-features = false, features = ["rustls", "platform-verifier"] }
+
+[profile.release]
+lto = true
+strip = true
