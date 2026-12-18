@@ -10,8 +10,8 @@
 //!   * the oldest message in `spool/` is older than 20 minutes,
 //!   * `failed/` holds anything (needs a human).
 //!
-//! A condition alarms on its first runs and then once an hour. This is a port of
-//! `spool-watchdog/watchdog.py` with the same command line, environment, output lines, exit
+//! A condition alarms on its first runs and then once an hour. It replaced the Python program
+//! this family ran before (0.1.x) with the same command line, environment, output lines, exit
 //! codes and requests; [`Backend`] is the seam that keeps the decision logic testable
 //! without a network.
 
@@ -31,7 +31,7 @@ pub const REPEAT: i64 = 3600;
 /// The object that the Worker cron rewrites every 2 minutes.
 pub const CURSOR_KEY: &str = "state/retry-cleanup-cursor";
 
-/// The failure text of an operation: the same wording the Python program printed where the
+/// The failure text of an operation, in the wording the former Python program printed where the
 /// cause is the same (`'R2_BUCKET'`, `HTTP Error 403: Forbidden`).
 pub type Failure = String;
 

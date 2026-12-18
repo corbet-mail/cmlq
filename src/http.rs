@@ -2,11 +2,11 @@
 // Copyright (C) 2026 Julian Corbet
 
 //! The HTTP transport: one request with the 20 second timeout, redirects followed the way the
-//! Python program's `urllib` followed them, and a failure text in `urllib`'s wording for a
+//! former Python program's `urllib` followed them, and a failure text in `urllib`'s wording for a
 //! status (`HTTP Error 403: Forbidden`).
 //!
 //! TLS trust comes from the system (`SSL_CERT_FILE`, `SSL_CERT_DIR`, the system store), like
-//! the Python program's; proxies from the usual environment variables.
+//! the former Python program; proxies from the usual environment variables.
 
 use std::collections::HashMap;
 use std::io::Read;

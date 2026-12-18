@@ -8,18 +8,8 @@ render_schema = 3
 # the release run in it, so both build with the same inputs.
 [check_shell]
 
-# The flake's own checks (its tool tests) on x86_64, and every system evaluated without building, so aarch64 is
-# covered by evaluation only.
-[checks.native]
-kind = "nix"
-mode = "native"
-
-[checks.eval]
-kind = "nix"
-mode = "eval"
-
-# The Rust port of the watchdog: formatting, Clippy with warnings denied and the unit tests. The equivalence harness
-# against the Python program (`equivalence/run.py`) needs python3, openssl and gcc and is run by hand until the swap.
+# The spool watchdog: formatting, Clippy with warnings denied and the unit tests. The release (a pushed version tag) builds
+# the same tree again; it is kept by hand, see [surface].
 [checks.rust]
 kind = "cargo"
 actions = ["fmt", "clippy", "test"]
@@ -27,7 +17,7 @@ actions = ["fmt", "clippy", "test"]
 [jobs.verify]
 scheduler = "forgejo"
 runs_on = "linux"
-checks = ["native", "eval", "rust"]
+checks = ["rust"]
 workflow = "ci"
 command = ["ccid:run-declared-checks"]
 

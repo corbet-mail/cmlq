@@ -25,7 +25,7 @@ impl Default for Live {
 }
 
 /// A variable that must be set (an empty value counts as set); the failure is the variable's
-/// name in quotes, the text a missing key had in the Python program.
+/// name in quotes, the text a missing key had in the former Python program.
 fn var(name: &str) -> Result<String, Failure> {
     std::env::var(name).map_err(|_| format!("'{name}'"))
 }

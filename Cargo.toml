@@ -1,6 +1,6 @@
 [package]
 name = "cmlq"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.88"
 description = "Mail queue family: the spool watchdog, the second line for the inbound spooler (alarms through ntfy when the spool stalls)"

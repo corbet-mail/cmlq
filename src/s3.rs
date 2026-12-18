@@ -323,10 +323,10 @@ mod tests {
         assert!(auth.starts_with("AWS4-HMAC-SHA256 Credential=kid/20270115/auto/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature="));
     }
 
-    /// The signature `watchdog.py` computes for the same inputs and clock
+    /// The signature the former Python program computed for the same inputs and clock
     /// (python3: freeze `datetime.datetime.now` at 1_800_000_000, call `list_objects("spool/")`).
     #[test]
-    fn signature_equals_the_python_program() {
+    fn signature_equals_the_known_answer() {
         let s = sign_list(&creds(), "spool/", 1_800_000_000);
         assert_eq!(s.headers[2].1, KNOWN_AUTH);
     }
