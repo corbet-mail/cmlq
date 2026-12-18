@@ -4,6 +4,10 @@ project = "cmlq"
 [render]
 render_schema = 3
 
+# The one check-shell: a native toolchain and cmake, which the TLS library of the Rust program builds with. The ci checks and
+# the release run in it, so both build with the same inputs.
+[check_shell]
+
 # The flake's own checks (its tool tests) on x86_64, and every system evaluated without building, so aarch64 is
 # covered by evaluation only.
 [checks.native]
@@ -26,3 +30,6 @@ runs_on = "linux"
 checks = ["native", "eval", "rust"]
 workflow = "ci"
 command = ["ccid:run-declared-checks"]
+
+[surface]
+keep = { ".forgejo/workflows/release.yml" = "the release of cmlq, run by hand-pushed version tags; it publishes the binary and its checksums as release assets" }
