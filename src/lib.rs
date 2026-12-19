@@ -6,7 +6,8 @@
 //! The Worker alarms itself, but a dead Worker, cron or R2 binding cannot report its own
 //! death. One pass reads the spool bucket from outside with a bucket-scoped read-only S3
 //! credential and alarms through ntfy when
-//!   * the Worker cron stopped (`state/retry-cleanup-cursor` is rewritten every 2 minutes),
+//!   * the Worker cron stopped (`state/retry-cleanup-cursor` is rewritten by the Worker's cron, a
+//!     30 minute backstop that runs more often only while mail waits; alarm after 75 minutes),
 //!   * the oldest message in `spool/` is older than 20 minutes,
 //!   * `failed/` holds anything (needs a human).
 //!
@@ -19,8 +20,9 @@ pub mod http;
 pub mod live;
 pub mod s3;
 
-/// The Worker cron counts as stopped after this many seconds without a cursor rewrite.
-pub const CRON_MAX_AGE: f64 = 10.0 * 60.0;
+/// The Worker cron counts as stopped after this many seconds without a cursor rewrite: 75
+/// minutes, 2.5 periods of its 30 minute backstop schedule.
+pub const CRON_MAX_AGE: f64 = 75.0 * 60.0;
 /// A message older than this many seconds in `spool/` is stuck.
 pub const SPOOL_MAX_AGE: f64 = 20.0 * 60.0;
 /// The scheduler runs the watchdog this often (the repeat logic assumes it).
@@ -28,7 +30,7 @@ pub const RUN_EVERY: i64 = 5 * 60;
 /// A standing condition alarms again after this many seconds.
 pub const REPEAT: i64 = 3600;
 
-/// The object that the Worker cron rewrites every 2 minutes.
+/// The object that the Worker cron rewrites on every run (every 30 minutes as a backstop, more often while mail waits).
 pub const CURSOR_KEY: &str = "state/retry-cleanup-cursor";
 
 /// The failure text of an operation, in the wording the former Python program printed where the
@@ -229,6 +231,20 @@ mod tests {
         let sent = run_with(HashMap::new(), now);
         assert_eq!(sent.len(), 1);
         assert!(sent[0].contains("Worker cron has not run"));
+    }
+
+    #[test]
+    fn a_cursor_inside_the_backstop_period_is_silent() {
+        // 74 minutes: the 30 minute cron may have missed one run and still be alive
+        assert!(run_with(cursor_at(NOW - 74.0 * 60.0), NOW).is_empty());
+        assert!(run_with(cursor_at(NOW - 29.0 * 60.0), NOW).is_empty());
+    }
+
+    #[test]
+    fn a_cursor_past_75_minutes_alarms_on_the_first_run() {
+        let sent = run_with(cursor_at(NOW - 76.0 * 60.0), NOW);
+        assert_eq!(sent.len(), 1);
+        assert!(sent[0].contains("Worker cron has not run for 76 min"));
     }
 
     #[test]
